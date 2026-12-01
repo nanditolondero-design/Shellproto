@@ -14,6 +14,15 @@ jobs:
       - name: Bajar el repositorio
         uses: actions/checkout@v4
 
+      - name: Descomprimir shellproto.zip (si se subió)
+        shell: pwsh
+        run: |
+          # Igual que McBar: si subís shellproto.zip al repo, se descomprime encima del código y se compila.
+          if (Test-Path shellproto.zip) {
+            Expand-Archive -Path shellproto.zip -DestinationPath . -Force
+            Remove-Item shellproto.zip
+          }
+
       - name: Instalar .NET 8 SDK
         uses: actions/setup-dotnet@v4
         with:
