@@ -1,0 +1,35 @@
+# Compila el prototipo ShellProto (etapa 12) en Windows y deja el .exe como artefacto descargable.
+# Se puede disparar a mano desde la pestaña Actions (workflow_dispatch) o al subir a main.
+name: Compilar ShellProto
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Bajar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restaurar paquetes (ManagedShell desde NuGet)
+        run: dotnet restore ShellProto.csproj
+
+      - name: Compilar en Release
+        run: dotnet build ShellProto.csproj -c Release --no-restore
+
+      - name: Publicar ejecutable
+        run: dotnet publish ShellProto.csproj -c Release -r win-x64 --self-contained false -o publish
+
+      - name: Subir el ejecutable como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShellProto
+          path: publish
